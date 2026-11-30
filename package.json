@@ -1,0 +1,20 @@
+{
+  "name": "versos-ia",
+  "version": "1.0.0",
+  "description": "Generador de versos literarios y audios con inteligencia artificial",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "keywords": [
+    "nodejs",
+    "inteligencia-artificial",
+    "versos",
+    "audio"
+  ],
+  "author": "Tu nombre",
+  "license": "ISC",
+  "dependencies": {
+    "object-hash": "^3.0.0"
+  }
+}
