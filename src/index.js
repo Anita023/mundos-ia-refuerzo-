@@ -8,6 +8,7 @@ const {
 } = require('./mundo');
 
 const { escribirVerso } = require('./verso');
+const { generarVoz } = require('./voz');
 
 async function main() {
 
@@ -24,7 +25,7 @@ async function main() {
             `Paso 1: mundo guardado en data/mundo_${mundo.id}.json`
         );
 
-        // Leer el JSON desde el archivo
+        // Leer el JSON guardado
         const mundoGuardado = leerMundo(rutaMundo);
 
         // Paso 2: Preparar la carpeta de versos
@@ -41,7 +42,30 @@ async function main() {
             `mundo_${mundoGuardado.id}.txt`
         );
 
-        // Comprobar si el verso ya existe
+        // Paso 3: Preparar la carpeta de audios
+        const carpetaAudios = path.join(
+            __dirname, '..', 'audios'
+        );
+
+        fs.mkdirSync(carpetaAudios, {
+            recursive: true
+        });
+
+        const rutaAudio = path.join(
+            carpetaAudios,
+            `mundo_${mundoGuardado.id}.wav`
+        );
+
+        // Cargar el .env si necesitamos alguna API
+        if (!fs.existsSync(rutaVerso) ||
+            !fs.existsSync(rutaAudio)) {
+
+            process.loadEnvFile(
+                path.join(__dirname, '..', '.env')
+            );
+        }
+
+        // Paso 2: Generar o reutilizar el verso
         if (fs.existsSync(rutaVerso)) {
 
             console.log(
@@ -50,15 +74,8 @@ async function main() {
 
         } else {
 
-            // Cargar las variables de entorno
-            process.loadEnvFile(
-                path.join(__dirname, '..', '.env')
-            );
-
-            // Consultar la inteligencia artificial
             const verso = await escribirVerso(mundoGuardado);
 
-            // Guardar el verso
             fs.writeFileSync(rutaVerso, verso, 'utf-8');
 
             console.log(
@@ -66,13 +83,33 @@ async function main() {
             );
         }
 
-        // Mostrar el verso guardado
+        // Leer el verso desde el archivo TXT
         const versoGuardado = fs.readFileSync(
             rutaVerso, 'utf-8'
         );
 
+        // Paso 3: Generar o reutilizar el audio
+        if (fs.existsSync(rutaAudio)) {
+
+            console.log(
+                'Paso 3: el audio ya existía, no se llamó al modelo de voz.'
+            );
+
+        } else {
+
+            const audio = await generarVoz(versoGuardado);
+
+            fs.writeFileSync(rutaAudio, audio);
+
+            console.log(
+                `Paso 3: audio guardado en audios/mundo_${mundoGuardado.id}.wav`
+            );
+        }
+
         console.log('\nVerso generado:\n');
         console.log(versoGuardado);
+
+        console.log('\nListo. Escucha la carpeta audios/');
 
     } catch (error) {
 
