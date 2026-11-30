@@ -113,16 +113,33 @@ async function main() {
 
     } catch (error) {
 
-        console.log('Error: ' + error.message);
+    if (error.name === 'TimeoutError') {
 
-        console.log('Ejemplo de uso:');
-
-        console.log(
-            'npm start -- "Situación" "Mundo" nostalgia miedo esperanza'
+        console.error(
+            'Error: se agotó el tiempo de espera de la API.'
         );
 
-        process.exitCode = 1;
+    } else if (error instanceof TypeError) {
+
+        console.error(
+            'Error: revisa la conexión a internet y la configuración de la API.'
+        );
+
+    } else {
+
+        console.error('Error: ' + error.message);
     }
+
+    console.log('Ejemplo de uso:');
+
+    console.log(
+        'npm start -- "Situación" "Mundo" nostalgia miedo esperanza'
+    );
+
+    process.exitCode = 1;
 }
+}
+
+
 
 main();

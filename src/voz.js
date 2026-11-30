@@ -1,5 +1,8 @@
-// Paso 1: Generar el audio del verso
 async function generarVoz(verso) {
+
+    if (!process.env.VOZ_API_KEY) {
+        throw new Error('Falta configurar VOZ_API_KEY en el .env.');
+    }
 
     const respuesta = await fetch(process.env.VOZ_URL, {
 
@@ -20,29 +23,52 @@ async function generarVoz(verso) {
         signal: AbortSignal.timeout(60000)
     });
 
-    // Paso 2: Validar la respuesta
+    // Manejo de errores HTTP
     if (!respuesta.ok) {
 
-    const detalle = await respuesta.text();
+        const estado = respuesta.status;
 
-    throw new Error(
-        `La API de voz respondió con el estado ${respuesta.status}: ${detalle}`
-    );
-}
+        if (estado === 401 || estado === 403) {
+            throw new Error(
+                'API de voz: revisa la clave y los permisos.'
+            );
+        }
 
-    // Paso 3: Convertir la respuesta en bytes
+        if (estado === 402 || estado === 429) {
+
+            const espera = respuesta.headers.get('retry-after');
+
+            throw new Error(
+                'API de voz: cuota o créditos agotados.' +
+                (espera ? ` Retry-After: ${espera}` : '')
+            );
+        }
+
+        if (estado === 404 || estado === 410) {
+            throw new Error(
+                'API de voz: revisa el modelo y la URL.'
+            );
+        }
+
+        if (estado === 400) {
+            throw new Error(
+                'API de voz: revisa los parámetros y la habilitación del modelo.'
+            );
+        }
+
+        throw new Error(`API de voz: error HTTP ${estado}.`);
+    }
+
     const bytes = Buffer.from(
         await respuesta.arrayBuffer()
     );
 
-    // Paso 4: Comprobar que el audio no esté vacío
     if (bytes.length === 0) {
         throw new Error('El audio recibido está vacío.');
     }
 
-    // Paso 5: Validar el formato WAV
     if (bytes.toString('ascii', 0, 4) !== 'RIFF') {
-        throw new Error('El archivo recibido no es un audio WAV válido.');
+        throw new Error('El archivo recibido no es un WAV válido.');
     }
 
     return bytes;

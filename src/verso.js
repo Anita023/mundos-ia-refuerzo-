@@ -1,4 +1,3 @@
-// Paso 1: Función para generar el verso
 async function escribirVerso(mundo) {
 
     const mensajeSistema = `
@@ -16,7 +15,10 @@ async function escribirVerso(mundo) {
         corchetes, emojis ni explicaciones.
     `;
 
-    // Paso 2: Consultar la API de texto
+    if (!process.env.TEXTO_API_KEY) {
+        throw new Error('Falta configurar TEXTO_API_KEY en el .env.');
+    }
+
     const respuesta = await fetch(process.env.TEXTO_URL, {
         method: 'POST',
 
@@ -43,23 +45,52 @@ async function escribirVerso(mundo) {
         signal: AbortSignal.timeout(30000)
     });
 
-    // Paso 3: Validar la respuesta
+    // Manejo de errores HTTP
     if (!respuesta.ok) {
-        throw new Error(
-            `La API de texto respondió con el estado ${respuesta.status}`
-        );
+
+        const estado = respuesta.status;
+
+        if (estado === 401 || estado === 403) {
+            throw new Error(
+                'API de texto: revisa la clave y los permisos.'
+            );
+        }
+
+        if (estado === 402 || estado === 429) {
+
+            const espera = respuesta.headers.get('retry-after');
+
+            throw new Error(
+                'API de texto: cuota o créditos agotados.' +
+                (espera ? ` Retry-After: ${espera}` : '')
+            );
+        }
+
+        if (estado === 404 || estado === 410) {
+            throw new Error(
+                'API de texto: revisa el modelo y la URL.'
+            );
+        }
+
+        if (estado === 400) {
+            throw new Error(
+                'API de texto: solicitud incorrecta. Revisa los parámetros.'
+            );
+        }
+
+        throw new Error(`API de texto: error HTTP ${estado}.`);
     }
 
     const datos = await respuesta.json();
 
-    let verso = datos.choices[0].message.content.trim();
+    const contenido = datos.choices?.[0]?.message?.content;
 
-    // Paso 4: Validar que el verso no esté vacío
-    if (verso === '') {
-        throw new Error('El modelo devolvió un verso vacío.');
+    if (typeof contenido !== 'string' || contenido.trim() === '') {
+        throw new Error('El modelo devolvió un verso vacío o inválido.');
     }
 
-    // Paso 5: Controlar la longitud del verso
+    let verso = contenido.trim();
+
     if (verso.length > 200) {
 
         const ultimoSalto = verso.lastIndexOf('\n', 200);
