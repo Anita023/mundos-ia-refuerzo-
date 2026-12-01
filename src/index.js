@@ -111,6 +111,15 @@ async function main() {
 
         console.log('\nListo. Escucha la carpeta audios/');
 
+        // Mostrar el identificador del mundo
+        console.log("Identificador del mundo:", mundo.id);
+
+
+        // Calcular el tamaño del audio en KB
+        const tamanoAudio = fs.readFileSync(rutaAudio).length / 1024;
+
+        console.log("Tamaño del audio:", tamanoAudio.toFixed(2), "KB");
+
     } catch (error) {
 
     if (error.name === 'TimeoutError') {

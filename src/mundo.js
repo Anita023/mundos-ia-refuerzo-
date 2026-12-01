@@ -34,6 +34,13 @@ function crearMundo(args) {
         throw new Error('Los 3 sentimientos deben ser diferentes.');
     }
 
+    // Validar que los sentimientos no sean números
+    for (const sentimiento of sentimientos) {
+        if (!isNaN(sentimiento)) {
+            throw new Error("Los sentimientos no pueden ser números.");
+        }
+    }
+
     // Generar identificador único
     const id = hash({
         situacion,
