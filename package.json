@@ -1,7 +1,7 @@
 {
   "name": "versos-ia",
   "version": "1.0.0",
-  "description": "Generador de versos literarios y audios con inteligencia artificial",
+  "description": "Generador de mundos, versos y audios con IA",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js"
@@ -12,7 +12,7 @@
     "versos",
     "audio"
   ],
-  "author": "Tu nombre",
+  "author": "Ana Maria Deossa Serna",
   "license": "ISC",
   "dependencies": {
     "object-hash": "^3.0.0"
